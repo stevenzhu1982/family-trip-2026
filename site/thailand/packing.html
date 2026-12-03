@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>行李清单｜2027 春节泰国自由行</title>
+  <link rel="stylesheet" href="malaysia-layout.css">
+</head>
+<body class="trip-page page-packing">
+  <header class="hero sub-hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-emoji" aria-hidden="true">🧳</span>
+      <h1>行李清单</h1>
+      <p>从上海冬夜换到泰国海边，少带一点，必需品随身。</p>
+    </div>
+    <div class="hero-wave" aria-hidden="true"></div>
+  </header>
+  <main class="container">
+    <a class="back" href="./">← 返回泰国旅行首页</a>
+    <section class="card">
+      <h2 class="card-title">打包进度</h2>
+      <p id="packing-status" aria-live="polite">尚未勾选物品。</p>
+      <progress id="packing-progress" value="0" max="15" aria-label="打包进度"></progress>
+      <p class="meta">只记住本浏览器的勾选状态，不上传，也不会在同行者之间同步。</p>
+      <button class="button" id="packing-reset" type="button" hidden>清除勾选</button>
+      <noscript><p>仍可查看、勾选清单，但未启用 JavaScript，刷新后不保留进度。</p></noscript>
+    </section>
+    <section class="card">
+      <h2 class="card-title">01 ｜ 随身包：落地就要用</h2>
+      <div class="checklist">
+        <label><input type="checkbox" data-item="passport"> <span>护照、往返航班行程单</span></label>
+        <label><input type="checkbox" data-item="tdac"> <span>TDAC 回执和住宿确认单的离线截图</span></label>
+        <label><input type="checkbox" data-item="money"> <span>银行卡、适量泰铢和小面额零钱</span></label>
+        <label><input type="checkbox" data-item="phone"> <span>手机、充电线、个人流量卡或漫游备用方案</span></label>
+        <label><input type="checkbox" data-item="power"> <span>充电宝放随身包，先核对泰航容量及数量限制</span></label>
+        <label><input type="checkbox" data-item="medicine"> <span>常用药、必要的处方或医生证明，已核对入境规定</span></label>
+      </div>
+    </section>
+    <section class="card">
+      <h2 class="card-title">02 ｜ 华欣和曼谷：海边、商场、寺庙</h2>
+      <div class="checklist">
+        <label><input type="checkbox" data-item="clothes"> <span>透气换洗衣物、薄外套；上海保暖衣物方便收纳</span></label>
+        <label><input type="checkbox" data-item="shoes"> <span>防滑好走的鞋，短途海滩可带易干鞋</span></label>
+        <label><input type="checkbox" data-item="sun"> <span>帽子、太阳眼镜、防晒用品、折叠伞</span></label>
+        <label><input type="checkbox" data-item="temple"> <span>有袖上衣、长裤或长裙，用于可选的寺庙参访</span></label>
+        <label><input type="checkbox" data-item="toiletries"> <span>洗漱用品及个人护理用品</span></label>
+        <label><input type="checkbox" data-item="bag"> <span>轻便小包、眼镜或个人辅助用品</span></label>
+      </div>
+    </section>
+    <section class="card">
+      <h2 class="card-title">03 ｜ 检查行李限制再关箱</h2>
+      <div class="checklist">
+        <label><input type="checkbox" data-item="weight"> <span>按实际出票的行李额复核并称重</span></label>
+        <label><input type="checkbox" data-item="liquid"> <span>手提液体按泰航要求处理，超限物品不放随身包</span></label>
+        <label><input type="checkbox" data-item="restricted"> <span>已排除禁带物品并检查药品、食品等入境限制</span></label>
+      </div>
+      <p class="callout">旅程截图显示每人可以托运 1 件、每件 23 公斤；以电子客票和承运航司规定为准。充电宝不托运，也不要在飞机上使用或充电。</p>
+      <p class="meta">核对入口：<a href="https://www.thaiairways.com/en-th/content/baggage/carry-on-baggage/">泰航手提行李</a> · <a href="https://www.thaiairways.com/en-gb/content/baggage/dangerous-goods/">泰航危险品与充电宝说明</a> · <a href="customs.html">入境与海关</a></p>
+    </section>
+  </main>
+  <footer class="footer"><p>2027 春节泰国自由行 · 华欣 × 曼谷</p></footer>
+  <script>
+    (() => {
+      const key = 'family-trip.thailand-2027.packing.v1';
+      const items = [...document.querySelectorAll('input[data-item]')];
+      const progress = document.querySelector('#packing-progress');
+      const status = document.querySelector('#packing-status');
+      const reset = document.querySelector('#packing-reset');
+      let storageAvailable = true;
+      let storedValue = null;
+      let saved = [];
+
+      try {
+        storedValue = localStorage.getItem(key);
+      } catch {
+        storageAvailable = false;
+      }
+      if (storedValue) {
+        try {
+          const value = JSON.parse(storedValue);
+          if (Array.isArray(value)) saved = value;
+        } catch {
+          // Ignore invalid state; the next change can save a fresh checklist.
+        }
+      }
+
+      function update(save) {
+        const checked = items.filter((item) => item.checked).map((item) => item.dataset.item);
+        if (save && storageAvailable) {
+          try {
+            localStorage.setItem(key, JSON.stringify(checked));
+          } catch {
+            storageAvailable = false;
+          }
+        }
+        progress.max = items.length;
+        progress.value = checked.length;
+        const note = storageAvailable ? '' : '（此浏览器当前不保存勾选）';
+        status.textContent = '已勾选 ' + checked.length + ' / ' + items.length + ' 项' + note;
+      }
+
+      items.forEach((item) => {
+        item.checked = saved.includes(item.dataset.item);
+        item.addEventListener('change', () => update(true));
+      });
+      reset.addEventListener('click', () => {
+        items.forEach((item) => { item.checked = false; });
+        update(true);
+      });
+      reset.hidden = false;
+      update(false);
+    })();
+  </script>
+</body>
+</html>
